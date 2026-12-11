@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Home · Campus Board{% endblock %}
+{% block content %}
+<h2>Home</h2>
+<img class="banner" src="/static/banner.svg" alt="Campus Board banner">
+{% for message in messages %}
+<article data-message-id="{{ message['id'] }}">
+  <p class="body">{{ message['message'] }}</p>
+  <p class="meta">
+    <span class="author">@{{ message['username'] }}</span>
+    <span class="age">age {{ message['age'] if message['age'] is not none else 'unknown' }}</span>
+    <time datetime="{{ message['created_at'] | iso_time }}">{{ message['created_at'] | readable_time }}</time>
+  </p>
+</article>
+{% else %}
+<p>No messages yet.</p>
+{% endfor %}
+{% endblock %}
