@@ -2,6 +2,7 @@
 from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime
 from pathlib import Path
+import os
 import secrets
 import sqlite3
 from fastapi import FastAPI, Form, Request
@@ -12,6 +13,8 @@ from markdown_it import MarkdownIt
 from db_create import initialize_database
 
 HERE = Path(__file__).resolve().parent
+# SQLite INTEGER values are signed 64-bit numbers.
+MAX_SQLITE_ID = 2 ** 63 - 1
 
 
 @contextmanager
@@ -47,6 +50,10 @@ def create_app(database_path="social.db", demo_pages=False):
     def signed_in_user(request):
         return sessions.get(request.cookies.get("session"))
 
+    def secure_cookie(request):
+        # Render terminates HTTPS before forwarding the request to the app.
+        return os.getenv("RENDER") == "true" or request.url.scheme == "https"
+
     def page(request, name, context=None, status_code=200):
         if context is None:
             context = {}
@@ -62,7 +69,7 @@ def create_app(database_path="social.db", demo_pages=False):
             number = int(value)
         except ValueError:
             return None
-        if 1 <= number <= 9223372036854775807:
+        if 1 <= number <= MAX_SQLITE_ID:
             return number
         return None
 
@@ -124,8 +131,15 @@ def create_app(database_path="social.db", demo_pages=False):
         with connect(request) as db:
             messages = []
             if term:
-                messages = db.execute(feed_columns + " WHERE messages.message LIKE ? " + newest_first,
-                                      ("%" + term + "%",)).fetchall()
+                messages = db.execute("""
+                    SELECT messages.id, messages.sender_id, messages.message, messages.created_at,
+                           users.username, users.age, post_options.markdown, post_options.edited
+                    FROM messages
+                    JOIN users ON messages.sender_id = users.id
+                    LEFT JOIN post_options ON messages.id = post_options.message_id
+                    WHERE messages.message LIKE ?
+                    ORDER BY messages.created_at DESC, messages.id DESC
+                """, ("%" + term + "%",)).fetchall()
             replies = find_replies(db)
         return page(request, "index.html", {
             "messages": messages, "replies": replies, "heading": "Search", "q": term
@@ -170,7 +184,7 @@ def create_app(database_path="social.db", demo_pages=False):
         token = secrets.token_urlsafe(32)
         sessions[token] = user["id"]
         response = RedirectResponse("/", status_code=303)
-        response.set_cookie("session", token, httponly=True, samesite="lax", secure=request.url.scheme == "https")
+        response.set_cookie("session", token, httponly=True, samesite="lax", secure=secure_cookie(request))
         return response
 
     @app.get("/logout")
@@ -179,7 +193,7 @@ def create_app(database_path="social.db", demo_pages=False):
         if token in sessions:
             del sessions[token]
         response = RedirectResponse("/", status_code=303)
-        response.delete_cookie("session")
+        response.delete_cookie("session", httponly=True, samesite="lax", secure=secure_cookie(request))
         return response
 
     @app.get("/create_message")
