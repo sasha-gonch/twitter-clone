@@ -14,13 +14,13 @@ CREATE TABLE messages (
     created_at TIMESTAMP NOT NULL DEFAULT current_timestamp
 );
 
--- Fictional accounts and posts for the campus board.
+-- Fictional athletes and posts for the triathlon board.
 INSERT INTO users (username, password, age) VALUES
     ('quail', 'acorn', 19),
     ('wren', 'thistle', 21),
     ('finch', 'poppy', 18);
 
 INSERT INTO messages (sender_id, message, created_at) VALUES
-    (2, 'Repair cafe signup is ready. We need two volunteers to check the shift times.', '2026-11-23 12:10:00'),
-    (1, 'Bike rack map is ready for review. Can someone check it on a phone?', '2026-11-23 12:25:00'),
-    (2, 'The garden directory is blocked on confirming weekend hours.', '2026-11-23 13:05:00');
+    (2, 'Olympic distance · Cape Town, South Africa: Practiced sighting in choppy water today. What helps you stay on line when the buoys are hard to see?', '2026-11-23 12:10:00'),
+    (1, '70.3 · Oceanside, USA: First brick of the build done. I am practicing getting off the bike without going out too hard on the run.', '2026-11-23 12:25:00'),
+    (3, 'Sprint · Yokohama, Japan: First triathlon next month! Which part of transition do you wish you had practiced before race day?', '2026-11-23 13:05:00');

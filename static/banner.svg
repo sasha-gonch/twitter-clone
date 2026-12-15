@@ -2,5 +2,5 @@
   <rect width="640" height="120" fill="#7a1f2b"/>
   <circle cx="70" cy="60" r="34" fill="#f7f7f5"/>
   <path d="M52 50h36v22H66l-10 9v-9h-4z" fill="#7a1f2b"/>
-  <text x="130" y="72" font-family="system-ui, sans-serif" font-size="32" font-weight="700" fill="#f7f7f5">Ready for review?</text>
+  <text x="130" y="72" font-family="system-ui, sans-serif" font-size="32" font-weight="700" fill="#f7f7f5">Swim. Bike. Run.</text>
 </svg>

@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}{{ heading }} · Handoff Board{% endblock %}
+{% block title %}{{ heading }} · Triathlon Worldwide{% endblock %}
 {% block content %}
 {% if profile %}
 <h2>@{{ profile['username'] }}</h2>
@@ -18,7 +18,7 @@
 
 {% if heading == 'Home' %}
 <img class="banner" src="/static/banner.svg" alt="">
-<p>A board for campus volunteers to share what's ready, what's blocked, and who can help.</p>
+<p>From your first super sprint to your next full-distance race: trade training notes, ask race-day questions, and share race reports with triathletes around the world.</p>
 {% endif %}
 
 {% if heading == 'Home' or heading == 'Search' %}
