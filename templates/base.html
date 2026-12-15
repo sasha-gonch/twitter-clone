@@ -3,18 +3,23 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{% block title %}My community{% endblock %}</title>
+  <title>{% block title %}Handoff Board{% endblock %}</title>
   <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
   <header>
-    <h1>Campus Board</h1>
+    <h1>Handoff Board</h1>
     <nav>
       <a href="/">Home</a>
-      <a href="/login">Log in</a>
+      <a href="/pages">Browse by page</a>
+      {% if signed_in %}
       <a href="/logout">Log out</a>
       <a href="/create_message">New message</a>
+      <a href="/profile?id={{ user_id }}">My profile</a>
+      {% else %}
+      <a href="/login">Log in</a>
       <a href="/create_user">Create account</a>
+      {% endif %}
     </nav>
   </header>
   <main>

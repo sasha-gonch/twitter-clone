@@ -1,5 +1,11 @@
 {% extends "base.html" %}
-{% block title %}Log in · Campus Board{% endblock %}
+{% block title %}Log in · Handoff Board{% endblock %}
 {% block content %}
 <h2>Log in</h2>
+{% if error %}<p>{{ error }}</p>{% endif %}
+<form action="/login" method="post">
+  <p><label>Username <input name="username" required></label></p>
+  <p><label>Password <input name="password" type="password" required></label></p>
+  <button type="submit">Log in</button>
+</form>
 {% endblock %}

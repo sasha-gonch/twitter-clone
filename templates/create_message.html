@@ -1,5 +1,12 @@
 {% extends "base.html" %}
-{% block title %}New message · Campus Board{% endblock %}
+{% block title %}{{ 'Edit message' if edit else 'New message' }} · Handoff Board{% endblock %}
 {% block content %}
-<h2>New message</h2>
+<h2>{{ 'Edit message' if edit else 'New message' }}</h2>
+{% if error %}<p>{{ error }}</p>{% endif %}
+<form action="{{ '/edit' if edit else '/create_message' }}" method="post">
+  {% if edit %}<input type="hidden" name="id" value="{{ edit['id'] }}">{% endif %}
+  <p><label>Message <textarea name="message" rows="5" required>{{ edit['message'] if edit else '' }}</textarea></label></p>
+  <p><label><input type="checkbox" name="markdown" value="yes" {% if edit and edit['markdown'] %}checked{% endif %}> Format as Markdown</label></p>
+  <button type="submit">{{ 'Save edit' if edit else 'Post message' }}</button>
+</form>
 {% endblock %}

@@ -1,5 +1,13 @@
 {% extends "base.html" %}
-{% block title %}Create account · Campus Board{% endblock %}
+{% block title %}Create account · Handoff Board{% endblock %}
 {% block content %}
 <h2>Create account</h2>
+<p>This is a class demo. Use a password you don't use anywhere else.</p>
+{% if error %}<p>{{ error }}</p>{% endif %}
+<form action="/create_user" method="post">
+  <p><label>Username <input name="username" required></label></p>
+  <p><label>Password <input name="password" type="password" required></label></p>
+  <p><label>Confirm password <input name="confirm" type="password" required></label></p>
+  <button type="submit">Create account</button>
+</form>
 {% endblock %}

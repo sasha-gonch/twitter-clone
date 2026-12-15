@@ -21,6 +21,6 @@ INSERT INTO users (username, password, age) VALUES
     ('finch', 'poppy', 18);
 
 INSERT INTO messages (sender_id, message, created_at) VALUES
-    (2, 'Anyone going to tea at the Ath?', '2026-11-23 12:10:00'),
-    (1, 'See you there!', '2026-11-23 12:25:00'),
-    (2, 'Meet by the Social Stairs at three.', '2026-11-23 13:05:00');
+    (2, 'Repair cafe signup is ready. We need two volunteers to check the shift times.', '2026-11-23 12:10:00'),
+    (1, 'Bike rack map is ready for review. Can someone check it on a phone?', '2026-11-23 12:25:00'),
+    (2, 'The garden directory is blocked on confirming weekend hours.', '2026-11-23 13:05:00');

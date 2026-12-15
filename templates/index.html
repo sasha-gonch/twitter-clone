@@ -1,18 +1,82 @@
 {% extends "base.html" %}
-{% block title %}Home · Campus Board{% endblock %}
+{% block title %}{{ heading }} · Handoff Board{% endblock %}
 {% block content %}
-<h2>Home</h2>
-<img class="banner" src="/static/banner.svg" alt="Campus Board banner">
+{% if profile %}
+<h2>@{{ profile['username'] }}</h2>
+<p>{{ profile['bio'] or 'No profile description yet.' }}</p>
+{% if user_id == profile['id'] %}
+<form action="/profile" method="post">
+  <input type="hidden" name="id" value="{{ profile['id'] }}">
+  <p><label>Short description <textarea name="bio" maxlength="200" rows="2">{{ profile['bio'] or '' }}</textarea></label></p>
+  <button type="submit">Save profile</button>
+</form>
+{% endif %}
+<h3>Recent posts</h3>
+{% else %}
+<h2>{{ heading }}</h2>
+{% endif %}
+
+{% if heading == 'Home' %}
+<img class="banner" src="/static/banner.svg" alt="">
+<p>A board for campus volunteers to share what's ready, what's blocked, and who can help.</p>
+{% endif %}
+
+{% if heading == 'Home' or heading == 'Search' %}
+<form class="search" action="/search" method="get">
+  <label>Search posts <input name="q" value="{{ q | default('') }}" required></label>
+  <button type="submit">Search</button>
+</form>
+{% endif %}
+
+{% if number %}
+<nav aria-label="Feed pages">
+  {% if number > 1 %}<a href="/pages?page={{ number - 1 }}">Previous</a>{% endif %}
+  <span>Page {{ number }} of {{ last_page }}</span>
+  {% if number < last_page %}<a href="/pages?page={{ number + 1 }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+
 {% for message in messages %}
-<article data-message-id="{{ message['id'] }}">
-  <p class="body">{{ message['message'] }}</p>
+<article id="post-{{ message['id'] }}" data-message-id="{{ message['id'] }}">
   <p class="meta">
-    <span class="author">@{{ message['username'] }}</span>
-    <span class="age">age {{ message['age'] if message['age'] is not none else 'unknown' }}</span>
+    <a class="author" href="/profile?id={{ message['sender_id'] }}">@{{ message['username'] }}</a>
+    {% if message['age'] is not none %}<span>age {{ message['age'] }}</span>{% endif %}
     <time datetime="{{ message['created_at'] | iso_time }}">{{ message['created_at'] | readable_time }}</time>
+    {% if message['edited'] %}<span>Edited</span>{% endif %}
   </p>
+  {% if message['markdown'] %}
+  {# Trust only HTML from the Markdown renderer, never the original post. #}
+  <div class="markdown">{{ message['message'] | render_markdown | safe }}</div>
+  {% else %}
+  <p class="body">{{ message['message'] }}</p>
+  {% endif %}
+  {% if user_id == message['sender_id'] %}
+  <div class="actions">
+    <a href="/edit?id={{ message['id'] }}">Edit</a>
+    <form action="/delete" method="post">
+      <input type="hidden" name="id" value="{{ message['id'] }}">
+      <button type="submit">Delete post</button>
+    </form>
+  </div>
+  {% endif %}
+  {% if replies.get(message['id']) %}
+  <ul class="replies" aria-label="Replies">
+    {% for reply in replies[message['id']] %}
+    <li><a href="/profile?id={{ reply['sender_id'] }}">@{{ reply['username'] }}</a>: {{ reply['body'] }}</li>
+    {% endfor %}
+  </ul>
+  {% endif %}
+  {% if signed_in %}
+  <form class="reply" action="/reply" method="post">
+    <input type="hidden" name="id" value="{{ message['id'] }}">
+    <label>Reply <input name="reply" required></label>
+    <button type="submit">Send reply</button>
+  </form>
+  {% endif %}
 </article>
 {% else %}
-<p>No messages yet.</p>
+{% if heading == 'Search' and q %}<p>No matching posts.</p>
+{% elif heading == 'Search' %}<p>Enter a word or phrase to search.</p>
+{% else %}<p>No messages yet.</p>{% endif %}
 {% endfor %}
 {% endblock %}
