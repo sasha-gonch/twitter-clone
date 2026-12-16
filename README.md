@@ -2,7 +2,7 @@
 
 A message board for triathletes around the world. Members trade training notes, ask race-day questions, and share race reports across super sprint, sprint, Olympic, 70.3, and full-distance events. All sample accounts and posts are fictional.
 
-**Public demo:** Not deployed yet. **Local demo:** http://127.0.0.1:8000/
+**Public demo:** [Triathlon Worldwide on Render](https://imboard-w4cp.onrender.com). **Local demo:** http://127.0.0.1:8000/
 
 ## Run locally
 
