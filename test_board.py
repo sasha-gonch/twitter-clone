@@ -71,6 +71,15 @@ def message_ids(html):
     return re.findall(r'data-message-id="(\d+)"', html)
 
 
+def test_unrecognized_ids_are_rejected(tmp_path):
+    with TestClient(create_app(tmp_path / "test.db")) as client:
+        login(client)
+        for value in ("not-a-number", "999999999999999999999"):
+            assert client.get("/edit", params={"id": value}).status_code == 403
+            assert client.get("/profile", params={"id": value}).status_code == 404
+            assert client.post("/reply", data={"id": value, "reply": "Hello"}).status_code == 404
+
+
 def test_search_matches_only_post_text(tmp_path):
     with TestClient(create_app(tmp_path / "test.db")) as client:
         login(client)

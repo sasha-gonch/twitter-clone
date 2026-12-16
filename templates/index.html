@@ -45,7 +45,6 @@
     {% if message['edited'] %}<span>Edited</span>{% endif %}
   </p>
   {% if message['markdown'] %}
-  {# Trust only HTML from the Markdown renderer, never the original post. #}
   <div class="markdown">{{ message['message'] | render_markdown | safe }}</div>
   {% else %}
   <p class="body">{{ message['message'] }}</p>

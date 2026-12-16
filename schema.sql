@@ -14,7 +14,24 @@ CREATE TABLE messages (
     created_at TIMESTAMP NOT NULL DEFAULT current_timestamp
 );
 
--- Fictional athletes and posts for the triathlon board.
+CREATE TABLE post_options (
+    message_id INTEGER PRIMARY KEY REFERENCES messages(id),
+    markdown INTEGER NOT NULL,
+    edited INTEGER NOT NULL
+);
+
+CREATE TABLE replies (
+    id INTEGER PRIMARY KEY,
+    message_id INTEGER NOT NULL REFERENCES messages(id),
+    sender_id INTEGER NOT NULL REFERENCES users(id),
+    body TEXT NOT NULL
+);
+
+CREATE TABLE profiles (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id),
+    bio TEXT NOT NULL
+);
+
 INSERT INTO users (username, password, age) VALUES
     ('quail', 'acorn', 19),
     ('wren', 'thistle', 21),

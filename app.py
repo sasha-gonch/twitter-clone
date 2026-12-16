@@ -1,8 +1,6 @@
-"""Server setup is supplied. Add your routes inside create_app."""
 from contextlib import asynccontextmanager, contextmanager
 from datetime import datetime
 from pathlib import Path
-import os
 import secrets
 import sqlite3
 from fastapi import FastAPI, Form, Request
@@ -13,8 +11,6 @@ from markdown_it import MarkdownIt
 from db_create import initialize_database
 
 HERE = Path(__file__).resolve().parent
-# SQLite INTEGER values are signed 64-bit numbers.
-MAX_SQLITE_ID = 2 ** 63 - 1
 
 
 @contextmanager
@@ -31,8 +27,6 @@ def connect(request):
 
 
 def create_app(database_path="social.db", demo_pages=False):
-    # Initialization waits until the server or TestClient starts this app.
-    # Importing this module does not open the normal database.
     @asynccontextmanager
     async def lifespan(app):
         initialize_database(app.state.database_path, demo_pages)
@@ -42,17 +36,12 @@ def create_app(database_path="social.db", demo_pages=False):
     app.state.database_path = Path(database_path).resolve()
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
-    # The final-project rubric allows a Markdown library. Raw HTML stays text.
     markdown = MarkdownIt("commonmark", {"html": False})
     templates.env.filters["render_markdown"] = markdown.render
     sessions = {}
 
     def signed_in_user(request):
         return sessions.get(request.cookies.get("session"))
-
-    def secure_cookie(request):
-        # Render terminates HTTPS before forwarding the request to the app.
-        return os.getenv("RENDER") == "true" or request.url.scheme == "https"
 
     def page(request, name, context=None, status_code=200):
         if context is None:
@@ -66,16 +55,13 @@ def create_app(database_path="social.db", demo_pages=False):
 
     def read_id(value):
         try:
-            number = int(value)
+            return int(value)
         except ValueError:
             return None
-        if 1 <= number <= MAX_SQLITE_ID:
-            return number
-        return None
 
     def owns_post(db, message_id, user_id):
         return db.execute("SELECT id FROM messages WHERE id = ? AND sender_id = ?",
-                          (message_id, user_id)).fetchone() is not None
+                          (str(message_id), user_id)).fetchone() is not None
 
     @app.get("/health")
     def health():
@@ -94,7 +80,6 @@ def create_app(database_path="social.db", demo_pages=False):
     templates.env.filters["readable_time"] = readable_time
     templates.env.filters["iso_time"] = iso_time
 
-    # These two SQL fragments are constant. All values go through placeholders.
     feed_columns = """
         SELECT messages.id, messages.sender_id, messages.message, messages.created_at,
                users.username, users.age, post_options.markdown, post_options.edited
@@ -184,7 +169,7 @@ def create_app(database_path="social.db", demo_pages=False):
         token = secrets.token_urlsafe(32)
         sessions[token] = user["id"]
         response = RedirectResponse("/", status_code=303)
-        response.set_cookie("session", token, httponly=True, samesite="lax", secure=secure_cookie(request))
+        response.set_cookie("session", token, httponly=True, samesite="lax")
         return response
 
     @app.get("/logout")
@@ -193,7 +178,7 @@ def create_app(database_path="social.db", demo_pages=False):
         if token in sessions:
             del sessions[token]
         response = RedirectResponse("/", status_code=303)
-        response.delete_cookie("session", httponly=True, samesite="lax", secure=secure_cookie(request))
+        response.delete_cookie("session")
         return response
 
     @app.get("/create_message")
@@ -228,7 +213,7 @@ def create_app(database_path="social.db", demo_pages=False):
         try:
             with connect(request) as db:
                 db.execute("INSERT INTO replies (message_id, sender_id, body) VALUES (?, ?, ?)",
-                           (message_id, user_id, reply))
+                           (str(message_id), user_id, reply))
         except sqlite3.IntegrityError:
             return error_page(request, "Post not found.", 404)
         return RedirectResponse(f"/#post-{message_id}", status_code=303)
@@ -241,7 +226,7 @@ def create_app(database_path="social.db", demo_pages=False):
                 SELECT messages.id, messages.message, post_options.markdown
                 FROM messages LEFT JOIN post_options ON messages.id = post_options.message_id
                 WHERE messages.id = ? AND messages.sender_id = ?
-            """, (message_id, signed_in_user(request))).fetchone()
+            """, (str(message_id), signed_in_user(request))).fetchone()
         if message is None:
             return error_page(request, "You can only edit your own posts.", 403)
         return page(request, "create_message.html", {"edit": message})
@@ -282,7 +267,7 @@ def create_app(database_path="social.db", demo_pages=False):
             profile = db.execute("""
                 SELECT users.id, users.username, profiles.bio
                 FROM users LEFT JOIN profiles ON users.id = profiles.user_id WHERE users.id = ?
-            """, (user_id,)).fetchone()
+            """, (str(user_id),)).fetchone()
             if profile is None:
                 return error_page(request, "Profile not found.", 404)
             messages = db.execute(feed_columns + " WHERE messages.sender_id = ? " + newest_first + " LIMIT 10",

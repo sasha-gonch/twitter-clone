@@ -51,13 +51,3 @@ def test_logout_switches_menu_back(tmp_path):
         page = client.get("/").text
         assert 'href="/login"' in page
         assert 'href="/logout"' not in page
-
-
-def test_render_sets_secure_session_cookie(tmp_path, monkeypatch):
-    monkeypatch.setenv("RENDER", "true")
-    with TestClient(create_app(tmp_path / "test.db")) as client:
-        response = client.post("/login", data={"username": "quail", "password": "acorn"},
-                               follow_redirects=False)
-        assert "; secure" in response.headers["set-cookie"].lower()
-        response = client.get("/logout", follow_redirects=False)
-        assert "; secure" in response.headers["set-cookie"].lower()

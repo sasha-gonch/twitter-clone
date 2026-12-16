@@ -40,7 +40,7 @@ Tests create their own SQLite database under `tmp_path`; they don't touch `socia
 
 ## Demo data and Render
 
-A fresh `social.db` gets 101 fictional posts (three featured updates plus 98 numbered training logs), so Browse shows 50, 50, and 1 post. If your local DB still has the old board's posts, stop the server, move `social.db` to an unused backup filename, and run `python db_create.py` again. Restarting without moving the file preserves existing data. On Render Free, the samples regenerate if the SQLite file is discarded; create a new disposable account for the demo if needed.
+A fresh `social.db` gets 101 fictional posts (three featured updates plus 98 numbered training logs), so Browse shows 50, 50, and 1 post. If your local database came from the original lab or still has the old board's posts, stop the server, move `social.db` to an unused backup filename, and run `python db_create.py` again. `schema.sql` creates all the tables for a new database; it doesn't change an existing one. On Render Free, the samples regenerate if the SQLite file is discarded; create a new disposable account for the demo if needed.
 
 Use the [course deployment guide](https://csci40.rtealwitter.com/projects/05_twitter_clone/deployment.html). Select the `final-project` branch and Free Python service. Build: `python -m pip install -r requirements.txt`. Start: `python -m uvicorn app:app --host 0.0.0.0 --port $PORT`. The repo selects Python 3.12 for Render. Before publishing, confirm the course's expectations for demo-only passwords. After deployment, replace the public-demo text above with the real HTTPS URL, verify the deployed commit matches Gradescope, and check signup, login, posting, and logout with the local app stopped.
 
