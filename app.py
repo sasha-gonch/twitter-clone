@@ -55,13 +55,16 @@ def create_app(database_path="social.db", demo_pages=False):
 
     def read_id(value):
         try:
-            return int(value)
+            number = int(value)
         except ValueError:
             return None
+        if 1 <= number <= 1_000_000:
+            return number
+        return None
 
     def owns_post(db, message_id, user_id):
         return db.execute("SELECT id FROM messages WHERE id = ? AND sender_id = ?",
-                          (str(message_id), user_id)).fetchone() is not None
+                          (message_id, user_id)).fetchone() is not None
 
     @app.get("/health")
     def health():
@@ -213,7 +216,7 @@ def create_app(database_path="social.db", demo_pages=False):
         try:
             with connect(request) as db:
                 db.execute("INSERT INTO replies (message_id, sender_id, body) VALUES (?, ?, ?)",
-                           (str(message_id), user_id, reply))
+                           (message_id, user_id, reply))
         except sqlite3.IntegrityError:
             return error_page(request, "Post not found.", 404)
         return RedirectResponse(f"/#post-{message_id}", status_code=303)
@@ -226,7 +229,7 @@ def create_app(database_path="social.db", demo_pages=False):
                 SELECT messages.id, messages.message, post_options.markdown
                 FROM messages LEFT JOIN post_options ON messages.id = post_options.message_id
                 WHERE messages.id = ? AND messages.sender_id = ?
-            """, (str(message_id), signed_in_user(request))).fetchone()
+            """, (message_id, signed_in_user(request))).fetchone()
         if message is None:
             return error_page(request, "You can only edit your own posts.", 403)
         return page(request, "create_message.html", {"edit": message})
@@ -267,7 +270,7 @@ def create_app(database_path="social.db", demo_pages=False):
             profile = db.execute("""
                 SELECT users.id, users.username, profiles.bio
                 FROM users LEFT JOIN profiles ON users.id = profiles.user_id WHERE users.id = ?
-            """, (str(user_id),)).fetchone()
+            """, (user_id,)).fetchone()
             if profile is None:
                 return error_page(request, "Profile not found.", 404)
             messages = db.execute(feed_columns + " WHERE messages.sender_id = ? " + newest_first + " LIMIT 10",
